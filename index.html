@@ -1,0 +1,216 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Quiet page</title>
+<meta name="claude:search" content="A distraction-free text editor for writing one page at a time. Type on a blank sheet with autosave, paragraph focus, typewriter scrolling, word goal and .txt export. A minimal zen writing app, with colour tones including a green Apple II+ style screen.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=VT323&family=Playfair+Display&family=Ubuntu+Mono&family=Inconsolata&family=Iansui&family=Newsreader:opsz,wght@6..72,400&family=Inter:wght@400;500&display=swap">
+<style>
+/* layout: one centred writing column; faint bars top and bottom that vanish while typing */
+:root{--paper:#f6f7f5;--ink:#1d2321;--faint:#69736f;--dim:#b3bab7;--line:#dde1de;--mark:#1f7a6a;
+ --serif:"Newsreader",Georgia,serif;--ui:"Inter",system-ui,sans-serif;--size:21px;--face:"Ubuntu Mono",monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#141817;--ink:#d9dedb;--faint:#87918d;--dim:#4a5350;--line:#29302e;--mark:#62c3ae;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#141817;--ink:#d9dedb;--faint:#87918d;--dim:#4a5350;--line:#29302e;--mark:#62c3ae;color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font-family:var(--ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{position:fixed;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 6px;background:var(--paper);padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));transition:opacity .5s;z-index:2}
+#top{top:0;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+#bottom{bottom:0;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));color:var(--faint);font-size:13px;gap:4px 18px;font-variant-numeric:tabular-nums}
+body.typing .bar:not(:focus-within){opacity:0}
+button{font:500 13px var(--ui);color:var(--faint);background:none;border:0;border-radius:4px;padding:6px 9px;cursor:pointer}
+button:hover{color:var(--ink)}
+button[aria-pressed="true"]{color:var(--mark)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--mark);outline-offset:1px}
+#sheet{position:relative;display:grid;max-width:34em;margin:0 auto;padding-block:110px 55vh;font:400 var(--size)/1.7 var(--face)}
+#mirror,#text{grid-area:1/1;font:inherit;letter-spacing:normal;font-variant-ligatures:none;white-space:pre-wrap;overflow-wrap:break-word;margin:0;padding:0;border:0;min-width:0;width:100%}
+#mirror{pointer-events:none;min-height:50vh}
+#text{background:transparent;color:transparent;caret-color:var(--mark);resize:none;overflow:hidden;outline:none;height:100%}
+#text::placeholder{color:var(--faint)}
+#text::selection{background:color-mix(in srgb,var(--mark) 28%,transparent);color:transparent}
+body.focus #mirror div{color:var(--dim)}
+body.focus #mirror div.on{color:var(--ink)}
+#goal{width:5.5em;font:13px var(--ui);background:none;color:var(--ink);border:0;border-bottom:1px solid var(--line);text-align:center}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(60px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);font-size:13px;padding:6px 8px 6px 14px;border-radius:6px;display:flex;gap:8px;align-items:center;z-index:3;max-width:90vw}
+#toast button{color:var(--paper);text-decoration:underline}
+select{font:500 13px var(--ui);color:var(--faint);background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:4px 6px;cursor:pointer}
+select:focus-visible{outline:2px solid var(--mark)}
+button:disabled{opacity:.4;cursor:default}
+:root[data-tone="paper"]{--paper:#f6f7f5;--ink:#1d2321;--faint:#69736f;--dim:#b3bab7;--line:#dde1de;--mark:#1f7a6a;color-scheme:light}
+:root[data-tone="night"]{--paper:#141817;--ink:#d9dedb;--faint:#87918d;--dim:#4a5350;--line:#29302e;--mark:#62c3ae;color-scheme:dark}
+:root[data-tone="sepia"]{--paper:#f1e7d3;--ink:#43362a;--faint:#7d6c58;--dim:#bfae93;--line:#ddceb2;--mark:#9a5b24;color-scheme:light}
+:root[data-tone="green"]{--paper:#020a03;--ink:#33ff66;--faint:#22b048;--dim:#12602a;--line:#0f4a20;--mark:#33ff66;color-scheme:dark}
+:root[data-tone="amber"]{--paper:#0d0700;--ink:#ffb000;--faint:#bd8200;--dim:#6b4a00;--line:#4a3300;--mark:#ffb000;color-scheme:dark}
+/* CRT screens: terminal face, capitals only like the II+, glow, scanlines, block cursor */
+#cursor{display:none;position:absolute;width:.5em;background:var(--ink);pointer-events:none;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#cursor{animation:none}}
+body.crt{--ui:"VT323","Courier New",monospace}
+body.crt #sheet{line-height:1.4;text-transform:uppercase;text-shadow:0 0 6px color-mix(in srgb,var(--ink) 55%,transparent)}
+body.crt #text{text-transform:uppercase;caret-color:transparent;text-shadow:none}
+body.crt #cursor.show{display:block}
+body.crt button,body.crt select,body.crt #bottom,body.crt #goal,body.crt #toast{font-family:var(--ui);font-size:17px;text-transform:uppercase}
+body.crt::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;background:repeating-linear-gradient(transparent 0 2px,rgb(0 0 0/.28) 2px 3px)}
+</style>
+<header class="bar" id="top">
+ <button id="focus" aria-pressed="false">Focus</button>
+ <button id="type" aria-pressed="false">Typewriter</button>
+ <select id="face" aria-label="Font">
+  <option value="ubuntu">Ubuntu Mono</option>
+  <option value="newsreader">Newsreader</option>
+  <option value="playfair">Playfair Display</option>
+  <option value="courier">Courier Prime</option>
+  <option value="consolas">Consolas</option>
+  <option value="iansui">Iansui 芫荽</option>
+  <option value="vt323">VT323 (retro)</option>
+ </select>
+ <button id="smaller" aria-label="Smaller text">A−</button>
+ <button id="bigger" aria-label="Larger text">A+</button>
+ <select id="tone" aria-label="Colour tone">
+  <option value="auto">Auto</option>
+  <option value="paper">Paper</option>
+  <option value="night">Night</option>
+  <option value="sepia">Sepia</option>
+  <option value="green">Apple II+ green</option>
+  <option value="amber">Amber monitor</option>
+ </select>
+ <button id="full">Full screen</button>
+ <button id="copy">Copy</button>
+ <button id="save" hidden>Download .txt</button>
+ <button id="new">New page</button>
+ <claude-share></claude-share>
+</header>
+<main id="sheet">
+ <div id="mirror" aria-hidden="true"></div>
+ <textarea id="text" aria-label="Your page" placeholder="Start writing." spellcheck="false" autofocus></textarea>
+ <div id="cursor" aria-hidden="true"></div>
+</main>
+<footer class="bar" id="bottom">
+ <span id="count">0 words</span>
+ <label>Goal <input id="goal" type="number" min="0" step="50" placeholder="none"></label>
+ <span id="status" role="status"></span>
+</footer>
+<div id="toast" hidden><span id="msg"></span><button id="act" hidden></button></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), text=$('text'), mirror=$('mirror'), body=document.body, root=document.documentElement;
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+const prefs=Object.assign({focus:false,type:false,mono:false,size:21,goal:0,tone:null,font:null},get('qp-prefs'));
+if(!prefs.font)prefs.font=prefs.mono?'courier':'ubuntu';
+const fonts={iansui:'"Iansui",cursive',newsreader:'var(--serif)',playfair:'"Playfair Display",Georgia,serif',courier:'"Courier Prime","Courier New",monospace',ubuntu:'"Ubuntu Mono",monospace',consolas:'Consolas,"Inconsolata",monospace',vt323:'"VT323","Courier New",monospace'};
+if(!prefs.tone)prefs.tone=prefs.theme==='light'?'paper':prefs.theme==='dark'?'night':'auto';
+const saved=get('qp-page');
+let page=saved&&typeof saved.text==='string'?saved:{text:'',at:0};
+let ref=null, timer=0, edited=false, busy=false, dirty=false, toastTimer=0;
+
+function toast(msg,label,fn){
+ $('msg').textContent=msg; const a=$('act'); a.hidden=!label; a.textContent=label||''; a.onclick=()=>{$('toast').hidden=true;fn&&fn()};
+ $('toast').hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('toast').hidden=true,label?12000:3000);
+}
+function draw(){
+ const lines=text.value.split('\n'), at=text.value.slice(0,text.selectionStart).split('\n').length-1;
+ lines.forEach((l,i)=>{let d=mirror.children[i]; if(!d){d=document.createElement('div');mirror.appendChild(d)}
+  const t=l||'​'; if(d.textContent!==t)d.textContent=t; d.className=i===at?'on':''});
+ while(mirror.children.length>lines.length)mirror.lastChild.remove();
+ const n=(text.value.match(/[^\s—]+/g)||[]).length;
+ $('count').textContent=n.toLocaleString()+(prefs.goal?' of '+prefs.goal.toLocaleString():'')+(n===1&&!prefs.goal?' word':' words')+(prefs.goal&&n>=prefs.goal?' ✓':'');
+ block();
+}
+function caret(){
+ const before=text.value.slice(0,text.selectionStart).split('\n'), d=mirror.children[before.length-1]; if(!d)return null;
+ const r=document.createRange(); r.setStart(d.firstChild,Math.min(before.at(-1).length,d.firstChild.length)); r.collapse(true);
+ let box=r.getBoundingClientRect(); if(!box.height)box=d.getBoundingClientRect();
+ return box;
+}
+function block(){
+ const c=$('cursor'), box=caret(); c.classList.toggle('show',!!box&&text.selectionStart===text.selectionEnd); if(!box)return;
+ const o=$('sheet').getBoundingClientRect();
+ c.style.left=box.left-o.left+'px'; c.style.top=box.top-o.top+'px'; c.style.height=box.height+'px';
+}
+function centre(){
+ if(!prefs.type||document.activeElement!==text)return;
+ const box=caret(); if(box)window.scrollBy(0,box.top-innerHeight*.45);
+}
+async function sync(){
+ if(!ref)return;
+ if(busy){dirty=true;return}
+ busy=true;
+ try{await ref.set({text:page.text,at:page.at});$('status').textContent='Saved to your account'}
+ catch(e){$('status').textContent=e.code==='invalid_argument'||e.code==='quota_exceeded'?'Too long or not allowed to sync. Kept in this browser only.':'Sync failed. Kept in this browser.'}
+ busy=false; if(dirty){dirty=false;sync()}
+}
+function commit(){
+ page={text:text.value,at:Date.now()}; edited=true;
+ const ok=put('qp-page',page);
+ $('status').textContent=ok?'Saved in this browser':(ref?'Saving':'Not saved. Download a copy.');
+ clearTimeout(timer); timer=setTimeout(sync,1500);
+}
+function load(t){text.value=t;draw()}
+function apply(){
+ body.classList.toggle('focus',prefs.focus);
+ for(const k of ['focus','type'])$(k).setAttribute('aria-pressed',prefs[k]);
+ const crt=prefs.tone==='green'||prefs.tone==='amber';
+ if(prefs.tone==='auto')delete root.dataset.tone; else root.dataset.tone=prefs.tone;
+ body.classList.toggle('crt',crt); $('tone').value=prefs.tone;
+ const face=fonts[prefs.font]?prefs.font:'ubuntu';
+ root.style.setProperty('--face',fonts[face]); $('face').value=face;
+ root.style.setProperty('--size',Math.round(prefs.size*(face==='vt323'?1.2:1))+'px');
+ text.placeholder=crt?']Start writing.':'Start writing.';
+ put('qp-prefs',prefs); draw(); centre();
+}
+text.addEventListener('input',()=>{commit();draw();centre();body.classList.add('typing')});
+document.addEventListener('selectionchange',()=>{if(document.activeElement===text)draw()});
+text.addEventListener('keyup',e=>{if(e.key.startsWith('Arrow'))centre()});
+addEventListener('mousemove',()=>body.classList.remove('typing'));
+addEventListener('touchstart',()=>body.classList.remove('typing'),{passive:true});
+addEventListener('keydown',e=>{
+ if(e.key==='Escape')body.classList.remove('typing');
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault(); if(!$('save').hidden)$('save').click(); else toast('Your page saves as you type')}
+});
+$('sheet').addEventListener('click',e=>{if(e.target!==text)text.focus()});
+$('focus').onclick=()=>{prefs.focus=!prefs.focus;apply();text.focus()};
+$('type').onclick=()=>{prefs.type=!prefs.type;text.focus();apply()};
+$('face').onchange=e=>{prefs.font=e.target.value;apply();text.focus()};
+$('smaller').onclick=()=>{prefs.size=Math.max(15,prefs.size-2);apply()};
+$('bigger').onclick=()=>{prefs.size=Math.min(33,prefs.size+2);apply()};
+$('tone').onchange=e=>{prefs.tone=e.target.value;apply();text.focus()};
+addEventListener('resize',block);
+$('goal').value=prefs.goal||''; $('goal').oninput=e=>{prefs.goal=Math.max(0,parseInt(e.target.value,10)||0);apply()};
+if(!root.requestFullscreen)$('full').hidden=true;
+$('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():root.requestFullscreen();p.catch(()=>toast('Full screen is not available here'))};
+$('copy').onclick=()=>navigator.clipboard.writeText(text.value).then(()=>toast('Copied'),()=>{text.focus();text.select();toast('Press Ctrl or ⌘ + C to copy')});
+$('new').onclick=()=>{
+ const old=text.value; if(!old){text.focus();return}
+ load('');commit();text.focus();scrollTo(0,0);
+ toast('Page cleared','Undo',()=>{load(old);commit()});
+};
+apply(); load(page.text);
+text.setSelectionRange(text.value.length,text.value.length);
+document.fonts&&(document.fonts.ready.then(()=>{block();centre()}),document.fonts.addEventListener('loadingdone',block));
+
+(async()=>{
+ if(!window.claude)return;
+ const downloads=await claude.use('downloads');
+ if(downloads){$('save').hidden=false;$('save').onclick=()=>{
+  if(!text.value){toast('Nothing to download yet');return}
+  const name=(text.value.trim().split('\n')[0].replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,40)||'page')+'.txt';
+  downloads.save({filename:name,data:text.value}).catch(e=>{if(e.code!=='declined')toast('Download failed. Use Copy instead.')});
+ }}
+ const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+ const id=user&&await user.id(); if(!db||!id)return;
+ const doc=db.doc('data/users/'+id+'/main'); let stop=null, done=false;
+ stop=doc.onSnapshot(snap=>{
+  if(done||(snap.metadata&&snap.metadata.fromCache))return;
+  done=true; stop&&stop();
+  const r=snap.exists?snap.data():null; ref=doc;
+  if(r&&typeof r.text==='string'&&r.at>page.at&&!edited){
+   const old=page.text; page={text:r.text,at:r.at}; put('qp-page',page); load(r.text);
+   if(old&&old!==r.text)toast('Loaded a newer page from your account','Keep this browser’s',()=>{load(old);commit()});
+  }else if(r&&edited&&r.text&&r.text!==saved?.text){
+   load(text.value+'\n\n'+r.text); commit();
+   toast('Added the page from your account below your new text');
+  }else if(page.text&&(!r||r.text!==page.text))sync();
+ },()=>{$('status').textContent='Sync unavailable. Kept in this browser.'});
+ if(done)stop();
+})();
+})();
+</script>
+
+</body></html>
