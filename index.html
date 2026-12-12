@@ -36,17 +36,26 @@ button:disabled{opacity:.4;cursor:default}
 :root[data-tone="night"]{--paper:#141817;--ink:#d9dedb;--faint:#87918d;--dim:#4a5350;--line:#29302e;--mark:#62c3ae;color-scheme:dark}
 :root[data-tone="sepia"]{--paper:#f1e7d3;--ink:#43362a;--faint:#7d6c58;--dim:#bfae93;--line:#ddceb2;--mark:#9a5b24;color-scheme:light}
 :root[data-tone="green"]{--paper:#020a03;--ink:#33ff66;--faint:#22b048;--dim:#12602a;--line:#0f4a20;--mark:#33ff66;color-scheme:dark}
+:root[data-tone="terminal"]{--paper:#000000;--ink:#00FF00;--faint:#00b300;--dim:#005900;--line:#003d00;--mark:#00FF00;color-scheme:dark}
 :root[data-tone="amber"]{--paper:#0d0700;--ink:#ffb000;--faint:#bd8200;--dim:#6b4a00;--line:#4a3300;--mark:#ffb000;color-scheme:dark}
-/* CRT screens: terminal face, capitals only like the II+, glow, scanlines, block cursor */
+/* CRT screens: terminal face, glow, scanlines, block cursor */
 #cursor{display:none;position:absolute;width:.5em;background:var(--ink);pointer-events:none;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#cursor{animation:none}}
 body.crt{--ui:"VT323","Courier New",monospace}
-body.crt #sheet{line-height:1.4;text-transform:uppercase;text-shadow:0 0 6px color-mix(in srgb,var(--ink) 55%,transparent)}
-body.crt #text{text-transform:uppercase;caret-color:transparent;text-shadow:none}
+body.crt #sheet{line-height:1.4;text-shadow:0 0 6px color-mix(in srgb,var(--ink) 55%,transparent)}
+body.crt #text{caret-color:transparent;text-shadow:none}
 body.crt #cursor.show{display:block}
-body.crt button,body.crt select,body.crt #bottom,body.crt #goal,body.crt #toast{font-family:var(--ui);font-size:17px;text-transform:uppercase}
+body.crt button,body.crt select,body.crt #bottom,body.crt #goal,body.crt #toast{font-family:var(--ui);font-size:17px}
 body.crt::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;background:repeating-linear-gradient(transparent 0 2px,rgb(0 0 0/.28) 2px 3px)}
+/* Amber monitor stays uppercase */
+:root[data-tone="amber"] body.crt #sheet,
+:root[data-tone="amber"] body.crt #text,
+:root[data-tone="amber"] body.crt button,
+:root[data-tone="amber"] body.crt select,
+:root[data-tone="amber"] body.crt #bottom,
+:root[data-tone="amber"] body.crt #goal,
+:root[data-tone="amber"] body.crt #toast{text-transform:uppercase}
 </style>
 <header class="bar" id="top">
  <button id="focus" aria-pressed="false">Focus</button>
@@ -68,6 +77,7 @@ body.crt::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;
   <option value="night">Night</option>
   <option value="sepia">Sepia</option>
   <option value="green">Apple II+ green</option>
+  <option value="terminal">Matrix green</option>
   <option value="amber">Amber monitor</option>
  </select>
  <button id="full">Full screen</button>
